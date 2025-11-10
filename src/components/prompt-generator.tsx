@@ -12,7 +12,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Copy, Check, Wand2, RefreshCw } from 'lucide-react';
+import { Loader2, Copy, Check, Wand2, RefreshCw, Sparkles, X } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
 
 const generateFormSchema = z.object({
   concept: z.string()
@@ -25,6 +26,12 @@ const refineFormSchema = z.object({
     .min(5, { message: 'Please provide at least 5 characters of instruction.' })
     .max(300, { message: 'Instruction must be 300 characters or less.' }),
 });
+
+const exampleConcepts = [
+  'A recipe app that suggests meals based on ingredients I have at home.',
+  'A fitness tracker that creates personalized workout plans.',
+  'A language learning app that uses AI to have conversations with users.',
+];
 
 export function PromptGenerator() {
   const [generatedPrompt, setGeneratedPrompt] = useState('');
@@ -93,6 +100,16 @@ export function PromptGenerator() {
     toast({ title: 'Copied to clipboard!' });
     setTimeout(() => setIsCopied(false), 3000);
   };
+  
+  const handleExampleClick = (concept: string) => {
+    generateForm.setValue('concept', concept);
+  };
+  
+  const handleClear = () => {
+    generateForm.reset();
+    refineForm.reset();
+    setGeneratedPrompt('');
+  }
 
   return (
     <div className="space-y-8">
@@ -117,7 +134,30 @@ export function PromptGenerator() {
                   </FormItem>
                 )}
               />
-              <div className="flex justify-end">
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-muted-foreground" />
+                  <p className="text-sm text-muted-foreground">Or try an example:</p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {exampleConcepts.map((concept, index) => (
+                    <Badge 
+                      key={index} 
+                      variant="secondary" 
+                      className="cursor-pointer hover:bg-accent"
+                      onClick={() => handleExampleClick(concept)}
+                    >
+                      {concept}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2">
+                 <Button type="button" variant="outline" onClick={handleClear} size="lg" className="shadow-sm">
+                    <X className="mr-2 h-5 w-5" />
+                    Clear
+                  </Button>
                 <Button type="submit" disabled={isLoading} size="lg" className="shadow-sm">
                   {isLoading ? (
                     <Loader2 className="mr-2 h-5 w-5 animate-spin" />
