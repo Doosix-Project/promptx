@@ -12,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Copy, Check, Wand2, RefreshCw, Sparkles, X } from 'lucide-react';
+import { Loader2, Copy, Check, RefreshCw, X, Cpu, Rocket } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 const generateFormSchema = z.object({
@@ -136,7 +136,7 @@ export function PromptGenerator() {
               />
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-muted-foreground" />
+                  <Rocket className="w-4 h-4 text-muted-foreground" />
                   <p className="text-sm text-muted-foreground">Or try an example:</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -162,7 +162,7 @@ export function PromptGenerator() {
                   {isLoading ? (
                     <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                   ) : (
-                    <Wand2 className="mr-2 h-5 w-5" />
+                    <Cpu className="mr-2 h-5 w-5" />
                   )}
                   {isLoading ? 'Generating...' : 'Generate Prompt'}
                 </Button>
