@@ -1,18 +1,21 @@
 import { PromptGenerator } from '@/components/prompt-generator';
-import { Lightbulb } from 'lucide-react';
+import { Wand2 } from 'lucide-react';
 
 export default function Home() {
   return (
     <main className="flex min-h-screen flex-col items-center p-4 sm:p-8 md:p-12">
       <div className="w-full max-w-4xl">
-        <header className="text-center mb-10">
-          <div className="inline-flex items-center gap-3 mb-2">
-            <Lightbulb className="w-8 h-8 text-primary" />
-            <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground">
-              PromptForge
-            </h1>
+        <header className="flex flex-col items-center justify-center text-center mb-12">
+          <div className="relative mb-4">
+            <div className="absolute -inset-1 bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg blur opacity-75"></div>
+            <div className="relative p-3 bg-card rounded-lg">
+              <Wand2 className="w-8 h-8 text-primary" />
+            </div>
           </div>
-          <p className="text-lg text-muted-foreground">
+          <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-2">
+            PromptForge
+          </h1>
+          <p className="text-lg text-muted-foreground max-w-2xl">
             Transform your raw ideas into detailed, structured prompts for web application development.
           </p>
         </header>

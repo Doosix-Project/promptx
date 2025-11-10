@@ -113,7 +113,7 @@ export function PromptGenerator() {
 
   return (
     <div className="space-y-8">
-      <Card className="shadow-md border-border/50">
+      <Card>
         <CardContent className="p-6">
           <Form {...generateForm}>
             <form onSubmit={generateForm.handleSubmit(onGenerateSubmit)} className="space-y-6">
@@ -144,7 +144,7 @@ export function PromptGenerator() {
                     <Badge 
                       key={index} 
                       variant="secondary" 
-                      className="cursor-pointer hover:bg-accent"
+                      className="cursor-pointer hover:bg-primary/20"
                       onClick={() => handleExampleClick(concept)}
                     >
                       {concept}
@@ -154,11 +154,11 @@ export function PromptGenerator() {
               </div>
 
               <div className="flex justify-end gap-2">
-                 <Button type="button" variant="outline" onClick={handleClear} size="lg" className="shadow-sm">
+                 <Button type="button" variant="outline" onClick={handleClear} size="lg">
                     <X className="mr-2 h-5 w-5" />
                     Clear
                   </Button>
-                <Button type="submit" disabled={isLoading} size="lg" className="shadow-sm">
+                <Button type="submit" disabled={isLoading} size="lg">
                   {isLoading ? (
                     <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                   ) : (
@@ -173,7 +173,7 @@ export function PromptGenerator() {
       </Card>
       
       {(isLoading || generatedPrompt) && (
-        <Card className="shadow-md border-border/50 animate-in fade-in-50 duration-500">
+        <Card className="animate-in fade-in-50 duration-500">
           <CardHeader className="flex flex-row items-center justify-between pb-4">
             <CardTitle>Generated Prompt</CardTitle>
             {generatedPrompt && !isLoading && (
@@ -192,7 +192,7 @@ export function PromptGenerator() {
               </div>
             ) : (
               <div className="relative">
-                <pre className="whitespace-pre-wrap font-sans text-sm bg-muted/50 p-6 rounded-lg border border-border/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background transition-shadow shadow-inner-sm">
+                <pre className="whitespace-pre-wrap font-sans text-sm bg-muted/20 p-6 rounded-lg border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background transition-shadow">
                   {generatedPrompt}
                 </pre>
               </div>
@@ -220,7 +220,7 @@ export function PromptGenerator() {
                     )}
                   />
                   <div className="flex justify-end">
-                    <Button type="submit" disabled={isRefining} size="lg" className="shadow-sm">
+                    <Button type="submit" disabled={isRefining} size="lg">
                       {isRefining ? (
                         <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                       ) : (
