@@ -11,14 +11,16 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-const GenerateWebAppPromptInputSchema = z.string().describe('The basic concept for a web application.');
+const GenerateWebAppPromptInputSchema = z.object({
+  concept: z.string().describe('The basic concept for a web application.'),
+});
 export type GenerateWebAppPromptInput = z.infer<typeof GenerateWebAppPromptInputSchema>;
 
 const GenerateWebAppPromptOutputSchema = z.string().describe('A detailed prompt for building the web application.');
 export type GenerateWebAppPromptOutput = z.infer<typeof GenerateWebAppPromptOutputSchema>;
 
-export async function generateWebAppPrompt(concept: GenerateWebAppPromptInput): Promise<GenerateWebAppPromptOutput> {
-  return generateWebAppPromptFlow(concept);
+export async function generateWebAppPrompt(concept: string): Promise<GenerateWebAppPromptOutput> {
+  return generateWebAppPromptFlow({ concept });
 }
 
 const prompt = ai.definePrompt({
@@ -29,7 +31,7 @@ const prompt = ai.definePrompt({
 
   Based on the following basic concept, generate a comprehensive and detailed prompt that can be used to build the web application. The prompt should include details about functionality, user interface, data storage, and any other relevant aspects.
 
-  Basic Concept: {{{input}}}
+  Basic Concept: {{{concept}}}
 
   Detailed Prompt:`,
 });
@@ -40,8 +42,8 @@ const generateWebAppPromptFlow = ai.defineFlow(
     inputSchema: GenerateWebAppPromptInputSchema,
     outputSchema: GenerateWebAppPromptOutputSchema,
   },
-  async concept => {
-    const {output} = await prompt(concept);
+  async input => {
+    const {output} = await prompt(input);
     return output!;
   }
 );
