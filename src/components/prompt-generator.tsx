@@ -174,7 +174,7 @@ export function PromptGenerator() {
       
       {(isLoading || generatedPrompt) && (
         <Card className="shadow-md border-border/50 animate-in fade-in-50 duration-500">
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader className="flex flex-row items-center justify-between pb-4">
             <CardTitle>Generated Prompt</CardTitle>
             {generatedPrompt && !isLoading && (
               <Button variant="ghost" size="icon" onClick={handleCopy} aria-label="Copy prompt">
@@ -191,9 +191,11 @@ export function PromptGenerator() {
                 <Skeleton className="h-4 w-5/6" />
               </div>
             ) : (
-              <pre className="whitespace-pre-wrap font-sans text-sm text-foreground bg-secondary p-4 rounded-md border">
-                {generatedPrompt}
-              </pre>
+              <div className="relative">
+                <pre className="whitespace-pre-wrap font-sans text-sm bg-muted/50 p-6 rounded-lg border border-border/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background transition-shadow shadow-inner-sm">
+                  {generatedPrompt}
+                </pre>
+              </div>
             )}
           </CardContent>
           {generatedPrompt && !isLoading && (
