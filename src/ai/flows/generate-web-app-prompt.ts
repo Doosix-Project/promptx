@@ -30,7 +30,8 @@ const generateWebAppPromptFlow = ai.defineFlow(
     outputSchema: GenerateWebAppPromptOutputSchema,
   },
   async ({ concept }) => {
-    const { output } = await ai.generate({
+    const response = await ai.generate({
+      model: 'googleai/gemini-2.5-flash',
       prompt: `You are an expert prompt engineer specializing in creating detailed prompts for web application development.
 
   Based on the following basic concept, generate a comprehensive and detailed prompt that can be used to build the web application. The prompt should include details about functionality, user interface, data storage, and any other relevant aspects.
@@ -39,6 +40,6 @@ const generateWebAppPromptFlow = ai.defineFlow(
 
   Detailed Prompt:`,
     });
-    return output!;
+    return response.text;
   }
 );
