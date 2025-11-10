@@ -192,9 +192,18 @@ export function PromptGenerator() {
               </div>
             ) : (
               <div className="relative">
-                <pre className="whitespace-pre-wrap font-sans text-sm bg-muted/20 p-6 rounded-lg border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background transition-shadow">
+                <pre
+                  className={`whitespace-pre-wrap font-sans text-sm bg-muted/20 p-6 rounded-lg border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background transition-all duration-300 ${
+                    isRefining ? 'blur-sm' : ''
+                  }`}
+                >
                   {generatedPrompt}
                 </pre>
+                {isRefining && (
+                  <div className="absolute inset-0 flex items-center justify-center bg-background/20 rounded-lg">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                  </div>
+                )}
               </div>
             )}
           </CardContent>
