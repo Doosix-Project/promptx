@@ -23,27 +23,22 @@ export async function generateWebAppPrompt(concept: string): Promise<GenerateWeb
   return generateWebAppPromptFlow({ concept });
 }
 
-const prompt = ai.definePrompt({
-  name: 'generateWebAppPromptPrompt',
-  input: {schema: GenerateWebAppPromptInputSchema},
-  output: {schema: GenerateWebAppPromptOutputSchema},
-  prompt: `You are an expert prompt engineer specializing in creating detailed prompts for web application development.
-
-  Based on the following basic concept, generate a comprehensive and detailed prompt that can be used to build the web application. The prompt should include details about functionality, user interface, data storage, and any other relevant aspects.
-
-  Basic Concept: {{{concept}}}
-
-  Detailed Prompt:`,
-});
-
 const generateWebAppPromptFlow = ai.defineFlow(
   {
     name: 'generateWebAppPromptFlow',
     inputSchema: GenerateWebAppPromptInputSchema,
     outputSchema: GenerateWebAppPromptOutputSchema,
   },
-  async input => {
-    const {output} = await prompt(input);
+  async ({ concept }) => {
+    const { output } = await ai.generate({
+      prompt: `You are an expert prompt engineer specializing in creating detailed prompts for web application development.
+
+  Based on the following basic concept, generate a comprehensive and detailed prompt that can be used to build the web application. The prompt should include details about functionality, user interface, data storage, and any other relevant aspects.
+
+  Basic Concept: ${concept}
+
+  Detailed Prompt:`,
+    });
     return output!;
   }
 );
