@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { handleGeneratePrompt } from '@/app/actions';
+import { handleGeneratePrompt, handleRefinePrompt } from '@/app/actions';
 
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -12,28 +12,42 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Copy, Check, Wand2 } from 'lucide-react';
+import { Loader2, Copy, Check, Wand2, RefreshCw } from 'lucide-react';
 
-const formSchema = z.object({
+const generateFormSchema = z.object({
   concept: z.string()
     .min(10, { message: 'Please describe your concept in at least 10 characters.' })
     .max(500, { message: 'Concept must be 500 characters or less.' }),
 });
 
+const refineFormSchema = z.object({
+  instruction: z.string()
+    .min(5, { message: 'Please provide at least 5 characters of instruction.' })
+    .max(300, { message: 'Instruction must be 300 characters or less.' }),
+});
+
 export function PromptGenerator() {
   const [generatedPrompt, setGeneratedPrompt] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isRefining, setIsRefining] = useState(false);
   const [isCopied, setIsCopied] = useState(false);
   const { toast } = useToast();
 
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+  const generateForm = useForm<z.infer<typeof generateFormSchema>>({
+    resolver: zodResolver(generateFormSchema),
     defaultValues: {
       concept: '',
     },
   });
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  const refineForm = useForm<z.infer<typeof refineFormSchema>>({
+    resolver: zodResolver(refineFormSchema),
+    defaultValues: {
+      instruction: '',
+    },
+  });
+
+  async function onGenerateSubmit(values: z.infer<typeof generateFormSchema>) {
     setIsLoading(true);
     setGeneratedPrompt('');
     try {
@@ -51,6 +65,27 @@ export function PromptGenerator() {
     }
   }
 
+  async function onRefineSubmit(values: z.infer<typeof refineFormSchema>) {
+    setIsRefining(true);
+    try {
+      const result = await handleRefinePrompt({
+        prompt: generatedPrompt,
+        instruction: values.instruction,
+      });
+      setGeneratedPrompt(result);
+      refineForm.reset();
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'An unknown error occurred.';
+      toast({
+        variant: 'destructive',
+        title: 'An error occurred during refinement.',
+        description: errorMessage,
+      });
+    } finally {
+      setIsRefining(false);
+    }
+  }
+
   const handleCopy = () => {
     if (!generatedPrompt) return;
     navigator.clipboard.writeText(generatedPrompt);
@@ -63,10 +98,10 @@ export function PromptGenerator() {
     <div className="space-y-8">
       <Card className="shadow-md border-border/50">
         <CardContent className="p-6">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <Form {...generateForm}>
+            <form onSubmit={generateForm.handleSubmit(onGenerateSubmit)} className="space-y-6">
               <FormField
-                control={form.control}
+                control={generateForm.control}
                 name="concept"
                 render={({ field }) => (
                   <FormItem>
@@ -121,6 +156,41 @@ export function PromptGenerator() {
               </pre>
             )}
           </CardContent>
+          {generatedPrompt && !isLoading && (
+            <CardContent>
+              <Form {...refineForm}>
+                <form onSubmit={refineForm.handleSubmit(onRefineSubmit)} className="space-y-4">
+                  <FormField
+                    control={refineForm.control}
+                    name="instruction"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-lg font-semibold text-foreground">Refine Prompt</FormLabel>
+                        <FormControl>
+                          <Textarea
+                            placeholder="e.g., Make it more focused on mobile users, add a social sharing feature."
+                            className="min-h-[80px] resize-y"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="flex justify-end">
+                    <Button type="submit" disabled={isRefining} size="lg" className="shadow-sm">
+                      {isRefining ? (
+                        <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                      ) : (
+                        <RefreshCw className="mr-2 h-5 w-5" />
+                      )}
+                      {isRefining ? 'Refining...' : 'Refine Prompt'}
+                    </Button>
+                  </div>
+                </form>
+              </Form>
+            </CardContent>
+          )}
         </Card>
       )}
     </div>
